@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSE Debugger</title>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        .event {
+            border-bottom: 1px solid #333;
+            padding: 10px;
+            margin-bottom: 5px;
+        }
+
+        .purchase {
+            color: #86efac;
+        }
+
+        .view {
+            color: #93c5fd;
+        }
+
+        .batch {
+            color: #d8b4fe;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Live Event Stream Debugger</h2>
+    <div id="status">Connecting...</div>
+    <div id="events"></div>
+
+    <script>
+        const status = document.getElementById('status');
+        const events = document.getElementById('events');
+
+        // Attempt connection
+        const source = new EventSource('http://localhost:8080/analytics-api/api/stream');
+
+        source.onopen = () => {
+            status.innerText = "Connected!";
+            status.style.color = "lime";
+        };
+
+        source.onmessage = (e) => {
+            console.log("Raw payload:", e.data);
+            try {
+                const data = JSON.parse(e.data);
+                const div = document.createElement('div');
+                div.className = 'event';
+
+                let content = '';
+                if (data.type === 'BATCH_UPDATE') {
+                    div.classList.add('batch');
+                    content = `[BATCH] ${data.count} items`;
+                } else {
+                    if (data.eventType === 'PURCHASE') div.classList.add('purchase');
+                    else div.classList.add('view');
+                    content = `[${data.eventType}] ${data.productId} - ${data.category || 'N/A'}`;
+                }
+
+                div.innerText = `${new Date().toLocaleTimeString()} : ${content}`;
+                events.prepend(div);
+            } catch (err) {
+                const div = document.createElement('div');
+                div.style.color = 'red';
+                div.innerText = "Error parsing JSON: " + e.data;
+                events.prepend(div);
+            }
+        };
+
+        source.onerror = (err) => {
+            status.innerText = "Connection Failed (See Console)";
+            status.style.color = "red";
+            console.error(err);
+        };
+    </script>
+</body>
+
+</html>

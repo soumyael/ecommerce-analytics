@@ -1,0 +1,68 @@
+{
+	"info": {
+		"_postman_id": "analytics-tp",
+		"name": "E-Commerce Analytics TP",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Ingest Single Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"eventId\": \"evt_123\",\n  \"userId\": \"user_001\",\n  \"eventType\": \"VIEW_PRODUCT\",\n  \"productId\": \"prod_abc\",\n  \"timestamp\": \"2024-01-01T10:00:00Z\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/analytics-api/api/events",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"analytics-api",
+						"api",
+						"events"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Top Products",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/analytics-api/api/products/top?limit=10",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"analytics-api",
+						"api",
+						"products",
+						"top"
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "10"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

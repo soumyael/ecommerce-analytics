@@ -1,0 +1,10 @@
+<persistence-unit name="ecommerceAnalyticsPU" transaction-type="JTA">
+    <provider>org.hibernate.ogm.jpa.HibernateOgmPersistence</provider>
+    <properties>
+        <property name="hibernate.ogm.datastore.provider" value="mongodb"/>
+        <property name="hibernate.ogm.datastore.database" value="ecommerce_analytics"/>
+        <property name="hibernate.ogm.datastore.host" value="mongodb"/>
+        <property name="hibernate.ogm.datastore.port" value="27017"/>
+        <property name="hibernate.ogm.datastore.create_database" value="true"/>
+    </properties>
+</persistence-unit>

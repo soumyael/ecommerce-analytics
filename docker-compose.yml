@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: ecommerce-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: ecommerce_analytics
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: ecommerce-mongo-express
+    ports:
+      - "8082:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
+    depends_on:
+      - mongodb
+
+  tomcat:
+    image: tomcat:10.1-jdk17
+    container_name: ecommerce-tomcat
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./analytics-api/target/analytics-api.war:/usr/local/tomcat/webapps/analytics-api.war
+      - ./analytics-dashboard/target/analytics-dashboard.war:/usr/local/tomcat/webapps/analytics-dashboard.war
+    environment:
+      MONGODB_HOST: mongodb
+      MONGODB_PORT: 27017
+      MONGODB_DATABASE: ecommerce_analytics
+      MONGODB_USERNAME: admin
+      MONGODB_PASSWORD: admin123
+    depends_on:
+      - mongodb
+
+volumes:
+  mongodb_data:
